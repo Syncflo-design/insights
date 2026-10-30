@@ -33,3 +33,20 @@ Object.assign(COLOR_MAP, {
 	cyan:   '#7a9eb0',  // was #15CCEF — soft slate
 	grey:   '#9aa1a6',  // was #A6B1B9 — neutral grey
 })
+
+// Fuse sites (fuse_theme installed). Applied over the palette above by
+// syncflo-site-brand.ts before the app mounts. The key names mean nothing to the
+// renderer — getColors() reads the values in order — so the first series is Fuse
+// green and the next ones are chosen to stay distinct from it.
+export const FUSE_PALETTE = {
+	blue:   '#007E45',  // Fuse green (--fuse-green)
+	pink:   '#C2620A',  // Fuse accent orange (--fuse-accent)
+	green:  '#4F6D7A',  // slate blue-grey
+	red:    '#C62828',  // Fuse danger (--fuse-danger)
+	yellow: '#D4A72C',  // amber
+	purple: '#6B5B95',  // muted purple
+	teal:   '#1FA060',  // Fuse bright green (--fuse-green-bright)
+	orange: '#8A6E4B',  // taupe
+	cyan:   '#3E8EA8',  // teal blue
+	grey:   '#9AA5A0',  // neutral grey
+}

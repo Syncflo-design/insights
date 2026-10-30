@@ -6,6 +6,13 @@
 // Phase 2 of the customer-branding work (Phase 1 was hardcoded CSS).
 // Set Nest Theme Settings.customer_logo on each customer site to point at
 // the customer's logo URL — same one fork serves every NestERP customer.
+//
+// Fuse sites have no Nest Theme Settings; they get the Fuse mark that
+// fuse_theme also puts in the desk navbar (see syncflo-site-brand.ts).
+
+import { siteBrand } from "./syncflo-site-brand"
+
+const FUSE_LOGO = "/assets/fuse_theme/images/fuse-icon.png"
 
 let cachedLogoUrl: string | null = null
 
@@ -59,10 +66,13 @@ function swapLogoOnce(url: string) {
     })
 }
 
-if (document.readyState === "loading") {
-  document.addEventListener("DOMContentLoaded", loadCustomerLogo)
-} else {
-  loadCustomerLogo()
-}
+siteBrand.then((brand) => {
+  if (brand === "fuse") {
+    cachedLogoUrl = FUSE_LOGO
+    applyLogo(FUSE_LOGO)
+  } else {
+    loadCustomerLogo()
+  }
+})
 
 export {}

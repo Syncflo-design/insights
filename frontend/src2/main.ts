@@ -10,6 +10,7 @@ import './syncflo-custom-chart-palette'
 import './syncflo-custom-overrides.css'
 import './syncflo-custom-drill-through'
 import './syncflo-customer-logo'
+import { siteBrand } from './syncflo-site-brand'
 import router from './router.ts'
 import { translationPlugin } from './translation.ts'
 import telemetryPlugin from './telemetry'
@@ -44,5 +45,9 @@ app.config.errorHandler = (err, vm, info) => {
 registerGlobalComponents(app)
 registerControllers(app)
 
-app.mount('#app')
-app.use(translationPlugin);
+// Syncflo: mount once the site's brand is known, so the first chart paints in the
+// right palette. siteBrand never rejects and times out (syncflo-site-brand.ts).
+siteBrand.then(() => {
+	app.mount('#app')
+	app.use(translationPlugin);
+})

@@ -296,3 +296,70 @@ tbody tr:hover td {
   transform: translateY(-3px) !important;
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18) !important;
 }
+
+
+/* =========================================================
+   Fuse sites — <html data-syncflo-brand="fuse">, set by
+   syncflo-site-brand.ts when fuse_theme is installed.
+   Recolours the rules above in Fuse greens (fuse_theme's
+   --fuse-* tokens); layout and sizes stay as they are.
+   The html[...] prefix out-specifies the NestERP rules.
+   ========================================================= */
+
+html[data-syncflo-brand="fuse"] .vgl-layout {
+  background: #f4f7f5 !important;
+}
+
+/* KPI 1 — Fuse green */
+html[data-syncflo-brand="fuse"] .vgl-item:nth-child(1) [class*="rounded"][class*="bg-white"][class*="shadow"] {
+  background: linear-gradient(140deg, #1fa060 0%, #006034 100%) !important;
+  box-shadow: 0 4px 18px rgba(0,126,69,0.28) !important;
+}
+
+/* KPI 2 — Fuse ink */
+html[data-syncflo-brand="fuse"] .vgl-item:nth-child(2) [class*="rounded"][class*="bg-white"][class*="shadow"] {
+  background: linear-gradient(140deg, #4f6359 0%, #2a3a31 100%) !important;
+  box-shadow: 0 4px 18px rgba(58,74,66,0.28) !important;
+}
+
+/* KPI 3 — Fuse accent orange */
+html[data-syncflo-brand="fuse"] .vgl-item:nth-child(3) [class*="rounded"][class*="bg-white"][class*="shadow"] {
+  background: linear-gradient(140deg, #d9781e 0%, #a9550a 100%) !important;
+  box-shadow: 0 4px 18px rgba(194,98,10,0.28) !important;
+}
+
+/* KPI 4 — Fuse danger red */
+html[data-syncflo-brand="fuse"] .vgl-item:nth-child(4) [class*="rounded"][class*="bg-white"][class*="shadow"] {
+  background: linear-gradient(140deg, #d84343 0%, #a82020 100%) !important;
+  box-shadow: 0 4px 18px rgba(198,40,40,0.28) !important;
+}
+
+html[data-syncflo-brand="fuse"] .vgl-item:nth-child(5) [class*="rounded"][class*="bg-white"][class*="shadow"] {
+  border-top-color: #007e45 !important;
+}
+html[data-syncflo-brand="fuse"] .vgl-item:nth-child(6) [class*="divide-y"][class*="bg-white"][class*="shadow"] {
+  border-top-color: #1fa060 !important;
+}
+html[data-syncflo-brand="fuse"] .vgl-item:nth-child(7) [class*="divide-y"][class*="bg-white"][class*="shadow"] {
+  border-top-color: #007e45 !important;
+}
+
+html[data-syncflo-brand="fuse"] thead.sticky,
+html[data-syncflo-brand="fuse"] .syncflo-drill-table thead th {
+  background: linear-gradient(90deg, #f4f7f5, #e7f4ed) !important;
+}
+html[data-syncflo-brand="fuse"] thead.sticky td,
+html[data-syncflo-brand="fuse"] .syncflo-drill-table thead th {
+  color: #3a4a42 !important;
+}
+html[data-syncflo-brand="fuse"] tbody tr:hover td {
+  background: #e7f4ed !important;
+}
+
+html[data-syncflo-brand="fuse"] .syncflo-drill-header {
+  background: linear-gradient(140deg, #1fa060 0%, #006034 100%);
+}
+html[data-syncflo-brand="fuse"] .syncflo-drill-table a,
+html[data-syncflo-brand="fuse"] .syncflo-drill-erp-link {
+  color: #006034;
+}
