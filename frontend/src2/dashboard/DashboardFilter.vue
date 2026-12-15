@@ -53,7 +53,8 @@ const filterState = reactive(copy(dashboard.filterStates[filter.filter_name] || 
 watch(
 	() => [filter.default_operator, filter.default_value],
 	([op, val]) => {
-		if (op !== null && val !== null) {
+		// Syncflo: a filter with no default (undefined) keeps the viewer's own choice in its box
+		if (op != null && val != null) {
 			filterState.operator = op as FilterOperator
 			filterState.value = val
 		}
