@@ -4,6 +4,7 @@ import { RefreshCcw } from 'lucide-vue-next'
 import { computed, provide, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { downloadImage, waitUntil, wheneverChanges } from '../helpers'
+import { granularityOptions } from '../helpers/constants'
 import useDashboard from './dashboard'
 import { __ } from '../translation'
 import DashboardItem from './DashboardItem.vue'
@@ -37,6 +38,16 @@ async function downloadDashboardImage() {
 }
 
 const verticalCompact = useStorage('dashboard_vertical_compact', true)
+
+// Syncflo: Group by switches every chart over time between week, month, quarter and year.
+const dateGroups = granularityOptions.filter((o) => ['week', 'month', 'quarter', 'year'].includes(o.value))
+const dateGroupOptions = [{ label: __('As built'), value: '' as const }, ...dateGroups].map((o) => ({
+	label: o.label,
+	onClick: () => dashboard.updateDateGroup(o.value),
+}))
+const dateGroupLabel = computed(() =>
+	__('Group by: {0}', dateGroups.find((o) => o.value === dashboard.dateGroup)?.label || __('As built'))
+)
 </script>
 
 <template>
@@ -48,6 +59,11 @@ const verticalCompact = useStorage('dashboard_vertical_compact', true)
 			]"
 		/>
 		<div class="flex items-center gap-2">
+			<Dropdown
+				v-if="dashboard.hasDateCharts"
+				:button="{ label: dateGroupLabel, variant: 'outline' }"
+				:options="dateGroupOptions"
+			/>
 			<Button variant="outline" @click="() => dashboard.refresh(true)" :label="__('Refresh')">
 				<template #prefix>
 					<RefreshCcw class="h-4 w-4 text-gray-700" stroke-width="1.5" />

@@ -1,5 +1,5 @@
 import { useDebouncedRefHistory } from '@vueuse/core'
-import { computed, reactive, toRefs, watch } from 'vue'
+import { computed, reactive, ref, toRefs, watch } from 'vue'
 import {
 	copy,
 	copyToClipboard,
@@ -55,6 +55,17 @@ function makeChart(name: string) {
 		if (!chart.isloaded) return {} as Query
 		return useQuery(chart.doc.data_query)
 	})
+
+	// Syncflo: a dashboard's Group by, for this viewer only. It changes copies, never
+	// chart.doc.config, so an editor's view can't save it. Number tiles keep their own period.
+	const dateGroup = ref<GranularityType | ''>('')
+	const group = computed(() => (chart.doc.chart_type === 'Number' ? '' : dateGroup.value))
+	const viewConfig = computed(() => {
+		if (!group.value) return chart.doc.config
+		const config = copy(chart.doc.config)
+		setDateGroup(config, group.value)
+		return config
+	})
 	async function refresh(force?: boolean, reload?: boolean) {
 		if (reload) {
 			await chart.load()
@@ -73,20 +84,23 @@ function makeChart(name: string) {
 		addChartOperation(query)
 		addOrderByOperation(query)
 
+		const operations = copy(query.doc.operations)
+		if (group.value) setDateGroup(operations, group.value)
+
 		const currentLimit = chart.doc.config.limit || 100
 		const shouldExecute =
 			force ||
 			reload ||
 			!dataQuery.value.result.executedSQL ||
 			dataQuery.value.adhocFilters ||
-			JSON.stringify(query.doc.operations) !== JSON.stringify(dataQuery.value.doc.operations) ||
+			JSON.stringify(operations) !== JSON.stringify(dataQuery.value.doc.operations) ||
 			currentLimit !== dataQuery.value.pageSize
 
 		if (!shouldExecute) {
 			return
 		}
 
-		dataQuery.value.setOperations(copy(query.doc.operations))
+		dataQuery.value.setOperations(operations)
 		dataQuery.value.doc.use_live_connection = query.doc.use_live_connection
 		return dataQuery.value.execute(force, chart.doc.config.limit)
 	}
@@ -489,6 +503,8 @@ function makeChart(name: string) {
 		...toRefs(chart),
 
 		dataQuery,
+		dateGroup,
+		viewConfig,
 
 		refresh,
 		updateGranularity,
@@ -508,6 +524,22 @@ function makeChart(name: string) {
 }
 
 export type Chart = ReturnType<typeof makeChart>
+
+// Syncflo: date dimensions are the date columns a chart groups by (not measures, which aggregate).
+function isDateDimension(v: any) {
+	return ['Date', 'Datetime'].includes(v.data_type) && 'column_name' in v && !('aggregation' in v)
+}
+
+function setDateGroup(value: any, group: GranularityType) {
+	if (!value || typeof value !== 'object') return
+	if (isDateDimension(value)) value.granularity = group
+	Object.values(value).forEach((v) => setDateGroup(v, group))
+}
+
+export function hasDateDimension(value: any): boolean {
+	if (!value || typeof value !== 'object') return false
+	return isDateDimension(value) || Object.values(value).some(hasDateDimension)
+}
 
 const INITIAL_DOC: InsightsChartv3 = {
 	doctype: 'Insights Chart v3',

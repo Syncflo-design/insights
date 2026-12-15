@@ -21,6 +21,7 @@ import CollapsibleSection from './components/CollapsibleSection.vue'
 const props = defineProps<{ chart_name: string; queries: DropdownOption[] }>()
 
 const chart = useChart(props.chart_name)
+chart.dateGroup = '' // Syncflo: the editor shows the chart as saved, not a dashboard's Group by
 provide('chart', chart)
 // @ts-ignore
 window.chart = chart

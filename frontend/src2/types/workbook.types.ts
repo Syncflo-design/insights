@@ -106,6 +106,7 @@ export type InsightsDashboardv3 = {
 	doctype: 'Insights Dashboard v3'
 	name: string
 	owner: string
+	modified?: string
 	title: string
 	workbook: string
 	items: WorkbookDashboardItem[]

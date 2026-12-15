@@ -37,7 +37,7 @@ import TableChart from './TableChart.vue'
 const props = defineProps<{ chart: Chart; hideMaximize?: boolean }>()
 
 const chart_type = computed(() => props.chart.doc.chart_type)
-const config = computed(() => props.chart.doc.config)
+const config = computed(() => props.chart.viewConfig) // Syncflo: with the dashboard's Group by
 const result = computed(() => props.chart.dataQuery.result || { ...EMPTY_RESULT })
 const loading = computed(
 	() =>

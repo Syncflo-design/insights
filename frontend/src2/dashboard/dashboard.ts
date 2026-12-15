@@ -1,7 +1,8 @@
-import { reactive, ref, toRefs } from 'vue'
+import { computed, reactive, ref, toRefs } from 'vue'
 // @ts-ignore
 import { useTelemetry } from '../telemetry'
-import useChart from '../charts/chart'
+import useChart, { hasDateDimension } from '../charts/chart'
+import { GranularityType } from '../helpers/constants'
 import {
 	getUniqueId,
 	safeJSONParse,
@@ -214,8 +215,24 @@ function makeDashboard(name: string) {
 	function refreshChart(chart_name: string, force = false) {
 		const chart = useChart(chart_name)
 		chart.dataQuery.adhocFilters = getAdhocFilters(chart_name)
+		chart.dateGroup = dateGroup.value
 		chart.refresh(force)
 	}
+
+	// Syncflo: Group by, for this viewer only: every chart over time groups by it.
+	const dateGroup = ref<GranularityType | ''>('')
+	function updateDateGroup(group: GranularityType | '') {
+		dateGroup.value = group
+		refresh()
+	}
+	const hasDateCharts = computed(() =>
+		dashboard.doc.items.some(
+			(item) =>
+				item.type === 'chart' &&
+				useChart(item.chart).doc.chart_type !== 'Number' &&
+				hasDateDimension(useChart(item.chart).doc.config)
+		)
+	)
 
 	function getAdhocFilters(chart_name: string, exclude_filter_name?: string) {
 		const filtersApplied = dashboard.doc.items.filter(
@@ -339,8 +356,16 @@ function makeDashboard(name: string) {
 
 	const key = `insights:dashboard-filter-states-${name}`
 	filterStates.value = store(key, () => filterStates.value)
+	dateGroup.value = store(`${key}-group`, () => dateGroup.value)
 
 	waitUntil(() => dashboard.isloaded).then(() => {
+		// Syncflo: a dashboard changed since these were kept starts from its own settings again,
+		// so a removed or changed default doesn't live on in a viewer's browser.
+		if (localStorage.getItem(`${key}-modified`) !== dashboard.doc.modified) {
+			filterStates.value = {}
+			dateGroup.value = ''
+			localStorage.setItem(`${key}-modified`, dashboard.doc.modified || '')
+		}
 		const defaultFilters = dashboard.doc.items.reduce((acc, item) => {
 			if (item.type != 'filter') return acc
 			const filterItem = item as WorkbookDashboardFilter
@@ -388,6 +413,10 @@ function makeDashboard(name: string) {
 
 		refresh,
 		refreshChart,
+
+		dateGroup,
+		updateDateGroup,
+		hasDateCharts,
 
 		getAdhocFilters,
 
