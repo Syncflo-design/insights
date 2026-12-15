@@ -683,11 +683,23 @@ class IbisQueryBuilder:
         dialect: sg.Dialect | None,
         use_live_connection: bool,
     ) -> set[str]:
+        # Syncflo: SQL that can't be read, or a WITH name that hides a real table, would run
+        # without the permission-checked copies.
+        try:
+            parsed = sg.parse_one(raw_sql, dialect=dialect)
+        except Exception:
+            frappe.throw("This SQL can't be checked for permissions, so it can't run", title="Unsupported SQL Query")
+        for cte in parsed.find_all(sg.exp.CTE):
+            if cte.alias_or_name.startswith(("tab", "__")):
+                frappe.throw("A WITH name can't look like a table's name", title="Unsupported SQL Query")
+
         tables = set()
         for table_ref in extract_sql_table_refs(raw_sql, dialect=dialect):
-            if not use_live_connection and (table_ref.db or table_ref.catalog):
+            # Syncflo: refused on live connections too. A name with a database or schema in front
+            # reads the real table, not the permission-checked copy put in its place below.
+            if table_ref.db or table_ref.catalog:
                 frappe.throw(
-                    "Schema-qualified table names are not supported with Data Store for native queries yet",
+                    "Name tables without a database or schema in front, such as `tabSales Invoice`",
                     title="Unsupported SQL Query",
                 )
 
@@ -711,16 +723,9 @@ class IbisQueryBuilder:
                 table_name,
                 use_live_connection=use_live_connection,
             )
-            table_sql = ibis.to_sql(table_expr)
-
-            if use_live_connection and check_permissions:
-                table_sql_parsed = sg.parse_one(table_sql, dialect=dialect)
-                if not table_sql_parsed.find(sg.exp.Where):
-                    # if we are running in live connection and there are no permission filters applied,
-                    # we skip replacing the table with a subquery
-                    continue
-
-            replace_map[table_name] = table_sql
+            # Syncflo: always replaced, even with no row filter: the copy also leaves out the
+            # columns the person may not read (permission levels).
+            replace_map[table_name] = ibis.to_sql(table_expr)
 
         return replace_map
 
@@ -883,6 +888,7 @@ class IbisQueryBuilder:
     def evaluate_expression(self, expression, additonal_context=None):
         if not expression or not expression.strip():
             raise ValueError(f"Invalid expression: {expression}")
+        check_expression(expression)
 
         frappe.flags.current_ibis_query = self.query
         context = frappe._dict()
@@ -899,6 +905,24 @@ class IbisQueryBuilder:
     def get_current_columns(self):
         # TODO: handle collisions with function names
         return {col: getattr(self.query, col) for col in self.query.schema().names}
+
+
+# Syncflo: an expression works on columns. These reach the database or the server behind them,
+# where nobody's permissions apply.
+NEVER_IN_EXPRESSIONS = {
+    "sql", "raw_sql", "get_backend", "con", "cursor", "execute", "connect", "compile", "to_sql", "op",
+    "parse_sql", "read_csv", "read_json", "read_parquet", "read_delta", "memtable",
+}  # fmt: skip
+
+
+def check_expression(expression):
+    tree = ast.parse(expression)
+    if len(tree.body) > 1:
+        frappe.throw("An expression is one line", title="Invalid Expression")
+    for node in ast.walk(tree):
+        name = node.attr if isinstance(node, ast.Attribute) else node.id if isinstance(node, ast.Name) else None
+        if name and (name.startswith("_") or name in NEVER_IN_EXPRESSIONS):
+            frappe.throw(f"{name} can't be used in an expression", title="Invalid Expression")
 
 
 def clamp(value, lo: int, hi: int) -> int:

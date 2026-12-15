@@ -399,6 +399,29 @@ def get_permission_query_conditions(user, doctype):
     return InsightsPermissions(user).get_permission_query_conditions(doctype)
 
 
+def check_public_link(was_public, is_public):
+    """Syncflo: only a System Manager makes a public link. Anyone with the link sees it, and
+    nobody's permissions apply to what it shows."""
+    if is_public and not was_public and "System Manager" not in frappe.get_roles():
+        frappe.throw(frappe._("Only a System Manager can make a public link."), frappe.PermissionError)
+
+
+def check_public_workbook(workbook):
+    """Syncflo: what a public link shows is changed only by a System Manager."""
+    if (
+        workbook
+        and "System Manager" not in frappe.get_roles()
+        and (
+            frappe.db.exists("Insights Dashboard v3", {"workbook": workbook, "is_public": 1})
+            or frappe.db.exists("Insights Chart v3", {"workbook": workbook, "is_public": 1})
+        )
+    ):
+        frappe.throw(
+            frappe._("Anyone with its public link sees this, so only a System Manager can change it."),
+            frappe.PermissionError,
+        )
+
+
 def check_app_permission():
     if frappe.session.user == "Administrator":
         return True

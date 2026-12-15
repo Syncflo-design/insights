@@ -5,6 +5,7 @@ import frappe
 from frappe.model.document import Document
 
 from insights.insights.doctype.insights_query_v3.insights_query_v3 import import_query
+from insights.permissions import check_public_link, check_public_workbook
 from insights.utils import deep_convert_dict_to_dict
 
 
@@ -40,6 +41,9 @@ class InsightsChartv3(Document):
         return d
 
     def before_save(self):
+        before = self.get_doc_before_save()
+        check_public_link(before and before.is_public, self.is_public)
+        check_public_workbook(self.workbook)
         self.set_data_query()
 
     def on_trash(self):

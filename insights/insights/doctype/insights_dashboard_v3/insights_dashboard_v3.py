@@ -11,6 +11,7 @@ from frappe.query_builder import Interval
 from frappe.query_builder.functions import Now
 from frappe.utils.telemetry import capture
 
+from insights.permissions import check_public_link, check_public_workbook
 from insights.utils import DocShare, File
 
 
@@ -74,18 +75,15 @@ class InsightsDashboardv3(Document):
         # A dashboard created already populated (e.g. imported from a template) is
         # never saved again, so before_save's diff-based preview never runs and it
         # lands without a preview. Generate the initial one here when it has content.
-        if frappe.flags.in_patch or not frappe.parse_json(self.items):
-            return
-        frappe.enqueue_doc(
-            doctype=self.doctype,
-            name=self.name,
-            method="generate_dashboard_preview",
-            enqueue_after_commit=True,
-        )
+        # Syncflo: no preview pictures (see generate_dashboard_preview).
+        return
 
     def before_save(self):
+        before = self.get_doc_before_save()
+        check_public_link(before and before.is_public, self.is_public)
+        if not self.is_public:
+            check_public_workbook(self.workbook)
         self.set_linked_charts()
-        self.enqueue_update_dashboard_preview()
 
     def set_linked_charts(self):
         self.set(
@@ -149,18 +147,10 @@ class InsightsDashboardv3(Document):
         self.generate_dashboard_preview()
 
     def generate_dashboard_preview(self):
-        with generate_preview_key() as key:
-            preview = get_page_preview(
-                frappe.utils.get_url(f"/insights/shared/dashboard/{self.name}"),
-                headers={
-                    "X-Insights-Preview-Key": key,
-                },
-            )
-            file_url = create_preview_file(preview, self.name)
-            random_hash = frappe.generate_hash()[0:4]
-            file_url = f"{file_url}?{random_hash}"
-            self.db_set("preview_image", file_url)
-            return file_url
+        # Syncflo: no preview pictures. The picture is drawn through the public link, where
+        # nobody's permissions apply, so it could show anyone who sees the list rows they may
+        # not read (and it failed with a permission error on every save).
+        return self.preview_image
 
     def get_acess_data(self):
         DocShare = frappe.qb.DocType("DocShare")
@@ -206,6 +196,7 @@ class InsightsDashboardv3(Document):
 
         data = frappe.parse_json(data)
         is_public = data.get("is_public")
+        check_public_link(self.is_public, is_public)
         is_shared_with_organization = data.get("is_shared_with_organization")
         people_with_access = data.get("people_with_access") or []
 

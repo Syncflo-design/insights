@@ -27,6 +27,7 @@ from insights.insights.query_utils import (
     sync_query_references,
     transitive_closure,
 )
+from insights.permissions import check_public_workbook
 from insights.utils import deep_convert_dict_to_dict
 
 
@@ -79,6 +80,7 @@ class InsightsQueryv3(Document):
             self.cleanup_empty_folder(self.folder)
 
     def validate(self):
+        check_public_workbook(self.workbook)
         self._validate_no_circular_dependency()
 
     def _validate_no_circular_dependency(self):
