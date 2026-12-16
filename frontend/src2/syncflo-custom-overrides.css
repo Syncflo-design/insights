@@ -11,9 +11,9 @@
 
    Verified DOM (Insights v3):
      .vgl-layout                              dashboard canvas
-     .vgl-item:nth-child(N)                   each tile
-     [class*=rounded][class*=bg-white][class*=shadow]   KPI / hero card
-     [class*=divide-y][class*=bg-white][class*=shadow]  table card
+     .vgl-item                                each grid item (filter, tile, chart)
+     [class*=max-h-[140px]][class*=bg-white][class*=shadow]  number tile card
+     [class*=rounded][class*=bg-white][class*=shadow]   chart / table card
      thead.sticky td                          table header cell
    ========================================================= */
 
@@ -25,87 +25,52 @@
 }
 
 
-/* === KPI card 1 — Slate blue === */
-.vgl-item:nth-child(1) [class*="rounded"][class*="bg-white"][class*="shadow"] {
-  background: linear-gradient(140deg, #6b85a3 0%, #4a6580 100%) !important;
-  box-shadow: 0 4px 18px rgba(107,133,163,0.30) !important;
+/* === Number tiles — soft pastels with dark text, coloured in the
+   tiles' own order (1st slate, 2nd sage, 3rd amber, 4th rose, then
+   again), wherever they sit. Charts and tables are never coloured. === */
+.vgl-item [class*="max-h-[140px]"][class*="bg-white"][class*="shadow"] {
+  border: 1px solid rgba(107,133,163,0.25) !important;
   border-radius: 14px !important;
   transition: transform 0.2s ease !important;
 }
-.vgl-item:nth-child(1) [class*="rounded"][class*="bg-white"][class*="shadow"]:hover {
+.vgl-item [class*="max-h-[140px]"][class*="bg-white"][class*="shadow"]:hover {
   transform: translateY(-2px) !important;
 }
-.vgl-item:nth-child(1) [class*="rounded"][class*="bg-white"][class*="shadow"] span,
-.vgl-item:nth-child(1) [class*="rounded"][class*="bg-white"][class*="shadow"] div {
-  color: #ffffff !important;
+.vgl-item [class*="max-h-[140px]"][class*="bg-white"][class*="shadow"] span,
+.vgl-item [class*="max-h-[140px]"][class*="bg-white"][class*="shadow"] div {
+  color: #1f2933 !important;
+}
+.vgl-item:nth-child(4n+1 of :has([class*="max-h-[140px]"])) [class*="max-h-[140px]"][class*="bg-white"][class*="shadow"] {
+  background: linear-gradient(140deg, #eef3f8 0%, #dfe8f1 100%) !important;
+  border-color: rgba(107,133,163,0.25) !important;
+  box-shadow: 0 2px 10px rgba(107,133,163,0.14) !important;
+}
+.vgl-item:nth-child(4n+2 of :has([class*="max-h-[140px]"])) [class*="max-h-[140px]"][class*="bg-white"][class*="shadow"] {
+  background: linear-gradient(140deg, #eef5ef 0%, #dceadf 100%) !important;
+  border-color: rgba(130,160,133,0.25) !important;
+  box-shadow: 0 2px 10px rgba(130,160,133,0.14) !important;
+}
+.vgl-item:nth-child(4n+3 of :has([class*="max-h-[140px]"])) [class*="max-h-[140px]"][class*="bg-white"][class*="shadow"] {
+  background: linear-gradient(140deg, #fbf4e8 0%, #f3e4c9 100%) !important;
+  border-color: rgba(196,163,115,0.25) !important;
+  box-shadow: 0 2px 10px rgba(196,163,115,0.14) !important;
+}
+.vgl-item:nth-child(4n+4 of :has([class*="max-h-[140px]"])) [class*="max-h-[140px]"][class*="bg-white"][class*="shadow"] {
+  background: linear-gradient(140deg, #f9eeee 0%, #f0dcdc 100%) !important;
+  border-color: rgba(176,126,126,0.25) !important;
+  box-shadow: 0 2px 10px rgba(176,126,126,0.14) !important;
+}
+
+/* A tile with one figure fills its whole slot (Insights sets figures two
+   to a row inside a tile, which left a lone figure at half width). */
+.vgl-item [class*="@container"] > [class*="grid-cols-1"] > :only-child {
+  grid-column: 1 / -1 !important;
 }
 
 
-/* === KPI card 2 — Sage green === */
-.vgl-item:nth-child(2) [class*="rounded"][class*="bg-white"][class*="shadow"] {
-  background: linear-gradient(140deg, #82a085 0%, #5d7a60 100%) !important;
-  box-shadow: 0 4px 18px rgba(130,160,133,0.30) !important;
-  border-radius: 14px !important;
-  transition: transform 0.2s ease !important;
-}
-.vgl-item:nth-child(2) [class*="rounded"][class*="bg-white"][class*="shadow"]:hover {
-  transform: translateY(-2px) !important;
-}
-.vgl-item:nth-child(2) [class*="rounded"][class*="bg-white"][class*="shadow"] span,
-.vgl-item:nth-child(2) [class*="rounded"][class*="bg-white"][class*="shadow"] div {
-  color: #ffffff !important;
-}
-
-
-/* === KPI card 3 — Soft amber === */
-.vgl-item:nth-child(3) [class*="rounded"][class*="bg-white"][class*="shadow"] {
-  background: linear-gradient(140deg, #c4a373 0%, #99794d 100%) !important;
-  box-shadow: 0 4px 18px rgba(196,163,115,0.30) !important;
-  border-radius: 14px !important;
-  transition: transform 0.2s ease !important;
-}
-.vgl-item:nth-child(3) [class*="rounded"][class*="bg-white"][class*="shadow"]:hover {
-  transform: translateY(-2px) !important;
-}
-.vgl-item:nth-child(3) [class*="rounded"][class*="bg-white"][class*="shadow"] span,
-.vgl-item:nth-child(3) [class*="rounded"][class*="bg-white"][class*="shadow"] div {
-  color: #ffffff !important;
-}
-
-
-/* === KPI card 4 — Dusty rose (replaces harsh red) === */
-.vgl-item:nth-child(4) [class*="rounded"][class*="bg-white"][class*="shadow"] {
-  background: linear-gradient(140deg, #b07e7e 0%, #855555 100%) !important;
-  box-shadow: 0 4px 18px rgba(176,126,126,0.30) !important;
-  border-radius: 14px !important;
-  transition: transform 0.2s ease !important;
-}
-.vgl-item:nth-child(4) [class*="rounded"][class*="bg-white"][class*="shadow"]:hover {
-  transform: translateY(-2px) !important;
-}
-.vgl-item:nth-child(4) [class*="rounded"][class*="bg-white"][class*="shadow"] span,
-.vgl-item:nth-child(4) [class*="rounded"][class*="bg-white"][class*="shadow"] div {
-  color: #ffffff !important;
-}
-
-
-/* === Hero chart (position 5) === */
-.vgl-item:nth-child(5) [class*="rounded"][class*="bg-white"][class*="shadow"] {
-  border-top: 5px solid #6b85a3 !important;
-  box-shadow: 0 2px 10px rgba(0,0,0,0.06) !important;
-  border-radius: 14px !important;
-}
-
-
-/* === Tables (positions 6, 7) === */
-.vgl-item:nth-child(6) [class*="divide-y"][class*="bg-white"][class*="shadow"] {
-  border-top: 5px solid #82a085 !important;
-  box-shadow: 0 2px 10px rgba(0,0,0,0.06) !important;
-  border-radius: 14px !important;
-  overflow: hidden !important;
-}
-.vgl-item:nth-child(7) [class*="divide-y"][class*="bg-white"][class*="shadow"] {
-  border-top: 5px solid #6b85a3 !important;
+/* === Charts and tables — white cards, one soft slate accent === */
+.vgl-item:not(:has([class*="max-h-[140px]"])) [class*="rounded"][class*="bg-white"][class*="shadow"] {
+  border-top: 4px solid #6b85a3 !important;
   box-shadow: 0 2px 10px rgba(0,0,0,0.06) !important;
   border-radius: 14px !important;
   overflow: hidden !important;
@@ -310,37 +275,28 @@ html[data-syncflo-brand="fuse"] .vgl-layout {
   background: #f4f7f5 !important;
 }
 
-/* KPI 1 — Fuse green */
-html[data-syncflo-brand="fuse"] .vgl-item:nth-child(1) [class*="rounded"][class*="bg-white"][class*="shadow"] {
-  background: linear-gradient(140deg, #1fa060 0%, #006034 100%) !important;
-  box-shadow: 0 4px 18px rgba(0,126,69,0.28) !important;
+/* Tiles — pastel tints of Fuse green, ink, orange and red */
+html[data-syncflo-brand="fuse"] .vgl-item:nth-child(4n+1 of :has([class*="max-h-[140px]"])) [class*="max-h-[140px]"][class*="bg-white"][class*="shadow"] {
+  background: linear-gradient(140deg, #edf8f2 0%, #d6efe1 100%) !important;
+  border-color: rgba(0,126,69,0.25) !important;
+  box-shadow: 0 2px 10px rgba(0,126,69,0.14) !important;
 }
-
-/* KPI 2 — Fuse ink */
-html[data-syncflo-brand="fuse"] .vgl-item:nth-child(2) [class*="rounded"][class*="bg-white"][class*="shadow"] {
-  background: linear-gradient(140deg, #4f6359 0%, #2a3a31 100%) !important;
-  box-shadow: 0 4px 18px rgba(58,74,66,0.28) !important;
+html[data-syncflo-brand="fuse"] .vgl-item:nth-child(4n+2 of :has([class*="max-h-[140px]"])) [class*="max-h-[140px]"][class*="bg-white"][class*="shadow"] {
+  background: linear-gradient(140deg, #f1f4f2 0%, #e1e7e3 100%) !important;
+  border-color: rgba(58,74,66,0.25) !important;
+  box-shadow: 0 2px 10px rgba(58,74,66,0.14) !important;
 }
-
-/* KPI 3 — Fuse accent orange */
-html[data-syncflo-brand="fuse"] .vgl-item:nth-child(3) [class*="rounded"][class*="bg-white"][class*="shadow"] {
-  background: linear-gradient(140deg, #d9781e 0%, #a9550a 100%) !important;
-  box-shadow: 0 4px 18px rgba(194,98,10,0.28) !important;
+html[data-syncflo-brand="fuse"] .vgl-item:nth-child(4n+3 of :has([class*="max-h-[140px]"])) [class*="max-h-[140px]"][class*="bg-white"][class*="shadow"] {
+  background: linear-gradient(140deg, #fdf3e8 0%, #f8e3cc 100%) !important;
+  border-color: rgba(194,98,10,0.25) !important;
+  box-shadow: 0 2px 10px rgba(194,98,10,0.14) !important;
 }
-
-/* KPI 4 — Fuse danger red */
-html[data-syncflo-brand="fuse"] .vgl-item:nth-child(4) [class*="rounded"][class*="bg-white"][class*="shadow"] {
-  background: linear-gradient(140deg, #d84343 0%, #a82020 100%) !important;
-  box-shadow: 0 4px 18px rgba(198,40,40,0.28) !important;
+html[data-syncflo-brand="fuse"] .vgl-item:nth-child(4n+4 of :has([class*="max-h-[140px]"])) [class*="max-h-[140px]"][class*="bg-white"][class*="shadow"] {
+  background: linear-gradient(140deg, #fcefef 0%, #f6dada 100%) !important;
+  border-color: rgba(198,40,40,0.25) !important;
+  box-shadow: 0 2px 10px rgba(198,40,40,0.14) !important;
 }
-
-html[data-syncflo-brand="fuse"] .vgl-item:nth-child(5) [class*="rounded"][class*="bg-white"][class*="shadow"] {
-  border-top-color: #007e45 !important;
-}
-html[data-syncflo-brand="fuse"] .vgl-item:nth-child(6) [class*="divide-y"][class*="bg-white"][class*="shadow"] {
-  border-top-color: #1fa060 !important;
-}
-html[data-syncflo-brand="fuse"] .vgl-item:nth-child(7) [class*="divide-y"][class*="bg-white"][class*="shadow"] {
+html[data-syncflo-brand="fuse"] .vgl-item:not(:has([class*="max-h-[140px]"])) [class*="rounded"][class*="bg-white"][class*="shadow"] {
   border-top-color: #007e45 !important;
 }
 
