@@ -1,6 +1,7 @@
 import { graphic } from 'echarts/core'
 import { ellipsis, formatNumber, getShortNumber, toTitleCase } from '../helpers'
 import { FIELDTYPES, isCalendarDateType } from '../helpers/constants'
+import dayjs from '../helpers/dayjs'
 import { getFormattedDate } from '../query/helpers'
 import {
 	AxisChartConfig,
@@ -220,6 +221,7 @@ export function getBarChartOptions(config: BarChartConfig, result: QueryResult, 
 
 	const rowOrder = getAxisChartRowOrder(_rows, config.x_axis, swapAxes)
 	const sortedRows = rowOrder.map((i) => _rows[i])
+	if (granularity) labelPeriods(xAxis, sortedRows, config.x_axis.dimension.dimension_name, granularity)
 
 	const total_per_x_value = _rows.reduce((acc, row) => {
 		const x_value = row[config.x_axis.dimension.dimension_name]
@@ -316,6 +318,34 @@ export function getBarChartOptions(config: BarChartConfig, result: QueryResult, 
 		}),
 		legend: { ...getLegend(show_legend, show_scrollbar, swapAxes), data: legendData },
 	}
+}
+
+// Syncflo: a bar chart over dates is labelled at its bars only ("Nov", "Q4 2026"). echarts' own
+// ticks pad out to round dates either side, showing an empty month before and next year after.
+const PERIOD_LABELS: Record<string, string> = {
+	day: 'D MMM',
+	week: 'D MMM',
+	month: 'MMM',
+	quarter: 'YYYY',
+	year: 'YYYY',
+}
+function labelPeriods(xAxis: any, rows: QueryResultRow[], column: string, granularity: string) {
+	const format = PERIOD_LABELS[granularity]
+	if (!format) return
+	const values = [...new Set(rows.map((r) => r[column]))]
+	const first = Math.min(...values.map((v) => dayjs(v).valueOf()))
+	xAxis.axisTick.customValues = values
+	Object.assign(xAxis.axisLabel, {
+		customValues: values,
+		hideOverlap: true,
+		// Months show their year on the first bar and on each January.
+		formatter: (value: number) => {
+			const d = dayjs(value)
+			if (granularity === 'quarter') return `Q${Math.floor(d.month() / 3) + 1} ${d.year()}`
+			const withYear = granularity === 'month' && (value === first || d.month() === 0)
+			return d.format(withYear ? 'MMM YYYY' : format)
+		},
+	})
 }
 
 function getSerie(config: AxisChartConfig, number_column: string): Series {
